@@ -1,0 +1,467 @@
+/* ==========================================================================
+   Settings view + admin panels + auth screens
+   ========================================================================== */
+
+/* ---- Settings shell ----------------------------------------------------- */
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+.settings-header {
+  flex: 0 0 auto;
+  padding: var(--space-5) var(--space-5) 0;
+}
+
+.settings-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-5);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-page);
+  scrollbar-width: thin;
+}
+
+.settings-tab {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 10px var(--space-3);
+  font-size: var(--app-text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color var(--duration-micro), border-color var(--duration-micro);
+}
+
+.settings-tab:hover {
+  color: var(--color-text);
+}
+
+.settings-tab[aria-selected="true"] {
+  color: var(--color-primary-text);
+  border-bottom-color: var(--color-primary);
+}
+
+.settings-panel-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.settings-panel {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-5);
+}
+
+.settings-panel.is-active {
+  display: flex;
+}
+
+.settings-panel-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 880px;
+}
+
+/* ---- Section card ------------------------------------------------------- */
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+}
+
+.settings-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-section-title {
+  font-size: var(--app-text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.settings-section-desc {
+  font-size: var(--app-text-sm);
+  color: var(--color-text-secondary);
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+/* Theme option cards */
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  font-size: var(--app-text-sm);
+  color: var(--color-text-secondary);
+  transition: all var(--duration-micro);
+}
+
+.theme-option:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+}
+
+.theme-option.is-active {
+  border-color: var(--color-primary);
+  background: var(--color-active-surface);
+  color: var(--color-primary-text);
+  font-weight: var(--weight-medium);
+}
+
+.theme-option svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 599px) {
+  .theme-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---- Admin users table -------------------------------------------------- */
+.users-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.users-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--app-text-sm);
+}
+
+.users-table th {
+  text-align: left;
+  font-size: var(--app-text-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-text-secondary);
+  padding: 9px var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-text) 3%, transparent);
+  white-space: nowrap;
+}
+
+.users-table td {
+  padding: 9px var(--space-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  vertical-align: middle;
+  color: var(--color-text-secondary);
+}
+
+.users-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.user-cell .sidebar-avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 0.625rem;
+}
+
+.user-cell-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.user-cell-meta strong {
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-cell-meta span {
+  font-size: var(--app-text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-row-actions {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-end;
+}
+
+.users-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--app-text-xs);
+  color: var(--color-text-muted);
+}
+
+/* ---- Stats grid --------------------------------------------------------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-text) 2%, var(--color-card));
+}
+
+.stat-label {
+  font-size: var(--app-text-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.stat-value {
+  font-size: 1.375rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-text-strong);
+  line-height: 1.1;
+}
+
+.stat-sub {
+  font-size: var(--app-text-xs);
+  color: var(--color-text-muted);
+}
+
+/* ---- Sessions list ------------------------------------------------------ */
+.session-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.session-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+}
+
+.session-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.session-info strong {
+  font-size: var(--app-text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46ch;
+}
+
+.session-info span {
+  font-size: var(--app-text-xs);
+  color: var(--color-text-muted);
+}
+
+/* ---- Auth screens (login / setup / forced change) ---------------------- */
+.auth-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: var(--space-5);
+  background: radial-gradient(
+      120% 90% at 50% 0%,
+      color-mix(in srgb, var(--color-primary) 6%, transparent) 0%,
+      transparent 60%
+    ),
+    var(--color-page);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-strong);
+}
+
+.auth-brand .brand-mark {
+  width: 40px;
+  height: 40px;
+}
+
+.auth-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.auth-brand-text strong {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.auth-brand-text span {
+  font-size: var(--app-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.auth-title {
+  font-size: 1.125rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.auth-subtitle {
+  font-size: var(--app-text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.auth-footer {
+  font-size: var(--app-text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.auth-link {
+  color: var(--color-primary-text);
+  font-weight: var(--weight-medium);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+.auth-password-hint {
+  font-size: var(--app-text-xs);
+  color: var(--color-text-muted);
+}
+
+.auth-alert {
+  display: none;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--app-text-sm);
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  color: var(--color-danger);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 25%, transparent);
+}
+
+.auth-alert.is-visible {
+  display: block;
+}
+
+/* Divider used on settings forms */
+.settings-note {
+  font-size: var(--app-text-xs);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 720px) {
+  .settings-header,
+  .settings-panel {
+    padding: var(--space-4);
+  }
+
+  .settings-tabs {
+    padding: 0 var(--space-4);
+  }
+}

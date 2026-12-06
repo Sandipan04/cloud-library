@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-app-theme="grimmory">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#e8e6e1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#2b2d31" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Read your books in the Cloud Library reader." />
+    <title>Reader — Cloud Library</title>
+
+    <!-- Resolve the shell theme before first paint so shared components match. -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("cloud-library:theme") || "system";
+          var prefersDark =
+            window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var readerRaw = localStorage.getItem("cloud-library:reader-settings");
+          var readerTheme = "light";
+          try {
+            if (readerRaw) readerTheme = JSON.parse(readerRaw).theme || "light";
+          } catch (error) {
+            /* ignore malformed settings */
+          }
+          var dark =
+            readerTheme === "dark" ||
+            (readerTheme !== "sepia" && readerTheme !== "light" &&
+              (theme === "dark" || (theme === "system" && prefersDark)));
+          var root = document.documentElement;
+          root.setAttribute("data-app-theme", "grimmory");
+          root.classList.toggle("dark", dark);
+          root.setAttribute(
+            "data-oled-dark-mode",
+            localStorage.getItem("cloud-library:oled-dark") === "true" ? "true" : "false",
+          );
+        } catch (error) {
+          /* localStorage can be unavailable in private/embedded contexts. */
+        }
+      })();
+    </script>
+
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/components/forms.css" />
+    <link rel="stylesheet" href="css/components/dialog.css" />
+    <link rel="stylesheet" href="css/components/book-card.css" />
+    <link rel="stylesheet" href="css/components/slice3b.css" />
+    <link rel="stylesheet" href="css/reader.css" />
+  </head>
+  <body class="reader-body">
+    <div class="reader" data-reader data-reader-theme="light">
+      <!-- Full-screen boot/loading overlay -->
+      <div class="reader-loading" data-loading>
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="reader-loading-text" data-loading-text>Opening book…</span>
+      </div>
+
+      <!-- Fatal error panel -->
+      <div class="reader-fatal" data-error hidden>
+        <div class="reader-fatal-card">
+          <span class="reader-fatal-icon" data-icon="alert" data-icon-size="28"></span>
+          <h1 class="reader-fatal-title">Couldn’t open this book</h1>
+          <p class="reader-fatal-text" data-error-text></p>
+          <div class="reader-fatal-actions">
+            <a class="btn btn--secondary" href="index.html#/">Back to library</a>
+            <button class="btn btn--primary" type="button" data-error-retry>Try again</button>
+          </div>
+        </div>
+      </div>
+
+      <header class="reader-toolbar" data-toolbar role="banner">
+        <div class="reader-toolbar-group reader-toolbar-left">
+          <a class="icon-button" href="index.html#/" data-back title="Back to library" aria-label="Back to library">
+            <span data-icon="chevronLeft" data-icon-size="18"></span>
+          </a>
+          <button
+            class="icon-button"
+            type="button"
+            data-sidebar-toggle
+            title="Toggle sidebar (B)"
+            aria-label="Toggle sidebar"
+            aria-controls="reader-sidebar"
+            aria-expanded="true"
+          >
+            <span data-icon="panelLeft" data-icon-size="18"></span>
+          </button>
+          <div class="reader-heading">
+            <span class="reader-title" data-title title="Loading…">Loading…</span>
+            <span class="reader-author" data-author title=""></span>
+          </div>
+        </div>
+
+        <div class="reader-toolbar-group reader-toolbar-center">
+          <button class="icon-button" type="button" data-prev title="Previous page (←)" aria-label="Previous page">
+            <span data-icon="chevronLeft" data-icon-size="18"></span>
+          </button>
+          <div class="reader-page-control">
+            <input
+              class="reader-page-input"
+              data-page-input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Page number"
+              value="1"
+            />
+            <span class="reader-page-sep" aria-hidden="true">/</span>
+            <span class="reader-page-total" data-page-total>—</span>
+          </div>
+          <button class="icon-button" type="button" data-next title="Next page (→)" aria-label="Next page">
+            <span data-icon="chevronRight" data-icon-size="18"></span>
+          </button>
+        </div>
+
+        <div class="reader-toolbar-group reader-toolbar-right">
+          <button class="icon-button" type="button" data-zoom-out title="Zoom out (-)" aria-label="Zoom out">
+            <span data-icon="minus" data-icon-size="18"></span>
+          </button>
+          <button class="reader-zoom-label" type="button" data-zoom-label title="Zoom level">100%</button>
+          <button class="icon-button" type="button" data-zoom-in title="Zoom in (+)" aria-label="Zoom in">
+            <span data-icon="plus" data-icon-size="18"></span>
+          </button>
+          <span class="reader-toolbar-divider" aria-hidden="true"></span>
+          <button class="icon-button" type="button" data-fit-width title="Fit width (W)" aria-label="Fit width" aria-pressed="false">
+            <span data-icon="fitWidth" data-icon-size="18"></span>
+          </button>
+          <button class="icon-button" type="button" data-fit-page title="Fit page (P)" aria-label="Fit page" aria-pressed="false">
+            <span data-icon="fitPage" data-icon-size="18"></span>
+          </button>
+          <button class="icon-button" type="button" data-search-toggle title="Search (Ctrl/Cmd+F)" aria-label="Search in document">
+            <span data-icon="search" data-icon-size="18"></span>
+          </button>
+          <button class="icon-button" type="button" data-add-bookmark title="Bookmark page (Ctrl/Cmd+B)" aria-label="Bookmark page">
+            <span data-icon="bookmark" data-icon-size="18"></span>
+          </button>
+          <button class="icon-button" type="button" data-share title="Share" aria-label="Share book">
+            <span data-icon="share" data-icon-size="18"></span>
+          </button>
+          <button class="icon-button" type="button" data-download title="Download" aria-label="Download book">
+            <span data-icon="download" data-icon-size="18"></span>
+          </button>
+          <button class="icon-button" type="button" data-overflow title="More actions" aria-label="More actions" aria-haspopup="menu">
+            <span data-icon="ellipsis" data-icon-size="18"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- In-document search bar -->
+      <div class="reader-search" data-search-bar hidden role="search">
+        <span class="reader-search-icon" data-icon="search" data-icon-size="16" aria-hidden="true"></span>
+        <input
+          class="reader-search-input"
+          data-search-input
+          type="search"
+          placeholder="Search in document"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Search in document"
+        />
+        <span class="reader-search-count" data-search-count></span>
+        <button class="icon-button" type="button" data-search-prev title="Previous match (Shift+Enter)" aria-label="Previous match">
+          <span data-icon="arrowUp" data-icon-size="16"></span>
+        </button>
+        <button class="icon-button" type="button" data-search-next title="Next match (Enter)" aria-label="Next match">
+          <span data-icon="arrowDown" data-icon-size="16"></span>
+        </button>
+        <button class="icon-button" type="button" data-search-close title="Close search (Esc)" aria-label="Close search">
+          <span data-icon="x" data-icon-size="16"></span>
+        </button>
+      </div>
+
+      <div class="reader-body">
+        <div class="reader-sidebar-scrim" data-sidebar-scrim hidden></div>
+
+        <aside class="reader-sidebar" id="reader-sidebar" data-sidebar aria-label="Reader sidebar">
+          <div class="reader-tabs" role="tablist" data-tablist aria-label="Reader panels">
+            <button class="reader-tab" type="button" role="tab" data-tab="contents" id="tab-contents" aria-controls="panel-contents" aria-selected="true" tabindex="0" title="Contents (Alt+1)">
+              <span data-icon="list" data-icon-size="15"></span><span class="reader-tab-label">Contents</span>
+            </button>
+            <button class="reader-tab" type="button" role="tab" data-tab="thumbnails" id="tab-thumbnails" aria-controls="panel-thumbnails" aria-selected="false" tabindex="-1" title="Thumbnails (Alt+2)">
+              <span data-icon="grid" data-icon-size="15"></span><span class="reader-tab-label">Thumbnails</span>
+            </button>
+            <button class="reader-tab" type="button" role="tab" data-tab="bookmarks" id="tab-bookmarks" aria-controls="panel-bookmarks" aria-selected="false" tabindex="-1" title="Bookmarks (Alt+3)">
+              <span data-icon="bookmark" data-icon-size="15"></span><span class="reader-tab-label">Bookmarks</span>
+            </button>
+            <button class="reader-tab" type="button" role="tab" data-tab="annotations" id="tab-annotations" aria-controls="panel-annotations" aria-selected="false" tabindex="-1" title="Annotations (Alt+4)">
+              <span data-icon="pencil" data-icon-size="15"></span><span class="reader-tab-label">Annotations</span>
+            </button>
+          </div>
+
+          <div class="reader-panels">
+            <section class="reader-panel is-active" data-panel="contents" id="panel-contents" role="tabpanel" aria-labelledby="tab-contents">
+              <div class="reader-panel-empty" data-toc-empty>This document has no table of contents.</div>
+              <ul class="reader-toc" data-toc></ul>
+            </section>
+            <section class="reader-panel" data-panel="thumbnails" id="panel-thumbnails" role="tabpanel" aria-labelledby="tab-thumbnails">
+              <div class="reader-panel-empty" data-thumbs-empty>No pages to preview.</div>
+              <div class="reader-thumbs" data-thumbs></div>
+            </section>
+            <section class="reader-panel" data-panel="bookmarks" id="panel-bookmarks" role="tabpanel" aria-labelledby="tab-bookmarks">
+              <div class="reader-panel-empty" data-bookmarks-empty>No bookmarks yet. Press Ctrl/Cmd+B to add one.</div>
+              <ul class="reader-list" data-bookmarks></ul>
+            </section>
+            <section class="reader-panel" data-panel="annotations" id="panel-annotations" role="tabpanel" aria-labelledby="tab-annotations">
+              <div class="reader-panel-empty" data-annotations-empty>No highlights or notes yet. Select text and press H.</div>
+              <ul class="reader-list" data-annotations></ul>
+            </section>
+          </div>
+
+          <div class="reader-sidebar-resize" data-sidebar-resize role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0"></div>
+        </aside>
+
+        <main class="reader-viewport" data-viewport>
+          <div class="reader-scroll" data-scroll tabindex="0" aria-label="Document viewport"></div>
+        </main>
+      </div>
+
+      <footer class="reader-status" data-status>
+        <div class="reader-status-group reader-status-start">
+          <span class="reader-format-size" data-format-size>—</span>
+        </div>
+        <div class="reader-status-group reader-status-center">
+          <div class="reader-progressbar" data-progress-bar role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <i class="reader-progress-fill" data-progress-fill></i>
+          </div>
+          <span class="reader-progress-label" data-progress-label>0%</span>
+          <span class="reader-status-page" data-status-page>— / —</span>
+        </div>
+        <div class="reader-status-group reader-status-end">
+          <span class="reader-sync" data-sync data-state="idle" role="status" aria-live="polite"></span>
+          <button class="icon-button" type="button" data-theme-toggle title="Toggle theme (Shift+T)" aria-label="Toggle reading theme">
+            <span data-icon="sun" data-icon-size="16"></span>
+          </button>
+          <button class="reader-type-toggle" type="button" data-type-toggle title="Typography" aria-label="Typography settings" aria-haspopup="dialog" aria-expanded="false">Aa</button>
+          <button class="icon-button" type="button" data-fullscreen title="Fullscreen (F11)" aria-label="Toggle fullscreen">
+            <span data-icon="maximize" data-icon-size="16"></span>
+          </button>
+        </div>
+
+        <div class="reader-type-popover popover" data-type-popover hidden role="dialog" aria-label="Typography settings">
+          <div class="reader-type-row">
+            <label class="reader-type-label" for="reader-font-size">Font size</label>
+            <span class="reader-type-value" data-font-size-value>100%</span>
+          </div>
+          <input class="reader-range" id="reader-font-size" data-font-size type="range" min="50" max="300" step="5" value="100" />
+          <div class="reader-type-row">
+            <label class="reader-type-label" for="reader-line-height">Line height</label>
+            <span class="reader-type-value" data-line-height-value>1.6</span>
+          </div>
+          <input class="reader-range" id="reader-line-height" data-line-height type="range" min="1" max="3" step="0.1" value="1.6" />
+          <div class="reader-type-row">
+            <label class="reader-type-label" for="reader-font-family">Typeface</label>
+          </div>
+          <select class="select reader-font-select" id="reader-font-family" data-font-family>
+            <option value="publisher">Publisher</option>
+            <option value="serif">Serif</option>
+            <option value="sans">Sans-serif</option>
+            <option value="dyslexic">Dyslexic</option>
+          </select>
+          <button class="btn btn--secondary btn--sm reader-type-reset" type="button" data-type-reset>Reset typography</button>
+        </div>
+      </footer>
+    </div>
+
+    <noscript>
+      <div class="reader-fatal">
+        <div class="reader-fatal-card">
+          <h1 class="reader-fatal-title">JavaScript is required</h1>
+          <p class="reader-fatal-text">The reader needs JavaScript to display your book.</p>
+          <a class="btn btn--primary" href="index.html#/">Back to library</a>
+        </div>
+      </div>
+    </noscript>
+
+    <script type="module" src="js/reader/app.js"></script>
+  </body>
+</html>

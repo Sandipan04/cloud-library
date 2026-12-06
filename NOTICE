@@ -1,0 +1,22 @@
+Cloud Library — Copyright (c) 2026 Sandipan Samanta
+
+Cloud Library is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+The full license text is in the LICENSE file.
+
+--------------------------------------------------------------------------------
+Upstream attribution
+--------------------------------------------------------------------------------
+
+Cloud Library's design and features were inspired by and/or adapted from
+Grimmory (https://github.com/grimmory-tools/grimmory), which is licensed under
+the GNU Affero General Public License v3.0 (AGPL-3.0).
+
+The following upstream notice is preserved verbatim from Grimmory's NOTICE file
+so that the full attribution chain (Grimmory -> BookLore) remains intact:
+
+Grimmory
+Copyright 2026 The Grimmory Contributors
+
+The Initial Developer of some parts of the software, which are copied from, derived from, or
+inspired by BookLore, is BookLore and its contributors (https://github.com/booklore-app/booklore).
+Copyright 2024 - 2026 BookLore.  All rights reserved.

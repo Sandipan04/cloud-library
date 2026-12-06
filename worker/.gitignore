@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars
+
+# Local Wrangler config (copy wrangler.toml.example to wrangler.toml)
+/wrangler.toml
+
+dist/
+*.log

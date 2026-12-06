@@ -1,0 +1,45 @@
+# ===========================================================================
+# Cloud Library Worker — Wrangler configuration template.
+#
+# Copy this file to `wrangler.toml` and fill in your own account-specific
+# values:
+#     cp wrangler.toml.example wrangler.toml
+# `wrangler.toml` is git-ignored, so your real ids/names stay local.
+#
+# Run wrangler directly (never `npx wrangler`). Multi-account users can append
+# `--profile <name>` to any command.
+# ===========================================================================
+
+name = "cloud-library" # Customize if you host more than one instance.
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+# The Worker is the API origin and is served behind Cloudflare Pages' /api route.
+workers_dev = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cloud-library"
+# Replace with the `database_id` printed by `wrangler d1 create cloud-library`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "cloud-library" # Customize to match the R2 bucket you create.
+
+[vars]
+# Non-secret defaults. Real secrets live in `.dev.vars` locally and in
+# `wrangler secret put ...` in production.
+SESSION_TTL_DAYS = "30"
+PBKDF2_ITERATIONS = "100000"
+MAX_BOOK_BYTES = "536870912"
+MAX_COVER_BYTES = "10485760"
+MAX_BULK_BYTES = "5368709120"
+R2_BUCKET_NAME = "cloud-library" # Customize to match your R2 bucket name.
+
+[dev]
+port = 8787
+
+[observability]
+enabled = true

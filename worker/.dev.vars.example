@@ -1,0 +1,80 @@
+# ===========================================================================
+# Cloud Library Worker — local environment template
+#
+# Copy this file to `.dev.vars` for local development:
+#     cp .dev.vars.example .dev.vars
+# `.dev.vars*` is git-ignored — never commit real credentials.
+#
+# In production, set the SECRET values with:
+#     wrangler secret put <NAME>
+# (Multi-account users can append `--profile <name>`.)
+# The non-secret tunables below normally live in `[vars]` inside wrangler.toml.
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# Origin / CSRF
+# ---------------------------------------------------------------------------
+# The exact browser origin allowed to call unsafe API methods. Comma-separated
+# list is accepted. Leave empty to disable the Origin/Referer check in local dev.
+APP_ORIGIN=http://localhost:8787
+
+# ---------------------------------------------------------------------------
+# R2 (S3-compatible) — REQUIRED for presigned upload/download URLs
+# ---------------------------------------------------------------------------
+# Create an R2 API token (Object Read & Write) in the Cloudflare dashboard.
+R2_ACCOUNT_ID=your-cloudflare-account-id
+R2_ACCESS_KEY_ID=your-r2-access-key-id
+R2_SECRET_ACCESS_KEY=your-r2-secret-access-key
+
+# Bucket that stores book files and covers. Defaults to "cloud-library" when
+# unset. (`R2_BUCKET` is accepted as a legacy fallback.)
+R2_BUCKET_NAME=cloud-library
+
+# ---------------------------------------------------------------------------
+# Non-secret tunables (optional — defaults shown; usually set in wrangler [vars])
+# ---------------------------------------------------------------------------
+# Session lifetime in days.
+SESSION_TTL_DAYS=30
+# PBKDF2-SHA256 iteration count. Cloudflare caps this at 100000.
+PBKDF2_ITERATIONS=100000
+# Maximum upload sizes in bytes (book / cover / bulk batch).
+MAX_BOOK_BYTES=536870912
+MAX_COVER_BYTES=10485760
+MAX_BULK_BYTES=5368709120
+
+# ---------------------------------------------------------------------------
+# Optional: email share relay
+# ---------------------------------------------------------------------------
+# Webhook that receives share-email payloads. When unset, the API falls back to
+# a mailto: link in the client.
+EMAIL_WEBHOOK_URL=
+# Optional bearer token sent as `Authorization: Bearer <secret>` to the webhook.
+EMAIL_WEBHOOK_SECRET=
+
+# ---------------------------------------------------------------------------
+# Optional: metadata provider credentials (all providers work without keys,
+# except Hardcover, which requires a token)
+# ---------------------------------------------------------------------------
+# Google Books — raises the anonymous quota.
+GOOGLE_BOOKS_API_KEY=
+# Hardcover GraphQL — REQUIRED to enable the Hardcover provider.
+HARDCOVER_API_TOKEN=
+# OpenAlex — opts into the polite pool for higher rate limits.
+OPENALEX_API_KEY=
+
+# ---------------------------------------------------------------------------
+# Optional: metadata provider User-Agent
+# ---------------------------------------------------------------------------
+# Public metadata APIs (Crossref, OpenAlex, Google Books, ...) welcome a
+# descriptive User-Agent. By default the Worker sends `CloudLibrary/1.0`.
+# Set METADATA_USER_AGENT to override it entirely, or set METADATA_CONTACT_EMAIL
+# to append a contact address (e.g. `CloudLibrary/1.0 (+mailto:you@example.com)`).
+METADATA_USER_AGENT=
+METADATA_CONTACT_EMAIL=
+
+# ---------------------------------------------------------------------------
+# Notes
+# ---------------------------------------------------------------------------
+# - `DB` (D1) and `BUCKET` (R2) are bindings declared in wrangler.toml, not vars.
+# - Sessions are D1-backed cookies hashed with PBKDF2; there is no JWT or
+#   separate signing secret to configure.

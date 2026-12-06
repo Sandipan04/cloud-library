@@ -1,0 +1,102 @@
+# ===========================================================================
+# Cloud Library — root .gitignore
+# Keep this file focused on things that must never be published.
+# Nested projects add their own rules too (e.g. worker/.gitignore).
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# Reference / agent-only material (do NOT publish)
+# ---------------------------------------------------------------------------
+# Third-party reference checkouts (each contains its own .git)
+grimmory-ref/
+grimmory-docs/
+
+# Agent / AI instruction and planning scratchpads (explicit — so real docs like
+# README.md and worker/README.md stay tracked).
+AGENTS.md
+SPEC.md
+GRIMMORY_FEATURES.md
+UPGRADE_PLAN.md
+
+# Catch any other at-a-glance agent files dropped in later, but never the real
+# documentation files.
+CLAUDE.md
+GEMINI.md
+.copilot-instructions.md
+PLAN.md
+TODO.md
+NOTES.md
+SCRATCH.md
+
+# ---------------------------------------------------------------------------
+# Environment & secrets
+# ---------------------------------------------------------------------------
+.cf.vars
+.dev.vars
+.dev.vars.local
+.dev.vars.*.local
+.env
+.env.*
+!*.example
+!*.example.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ---------------------------------------------------------------------------
+# Local Wrangler config (account-specific; track wrangler.toml.example instead)
+# ---------------------------------------------------------------------------
+worker/wrangler.toml
+!worker/wrangler.toml.example
+
+# ---------------------------------------------------------------------------
+# Cloudflare / Node / Python artifacts
+# ---------------------------------------------------------------------------
+.wrangler/
+node_modules/
+dist/
+build/
+.cache/
+coverage/
+__pycache__/
+*.pyc
+*.pyo
+
+# ---------------------------------------------------------------------------
+# OS / Editor
+# ---------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.vscode/
+.zed/
+.idea/
+*.swp
+*.swo
+
+# ---------------------------------------------------------------------------
+# Local database / migration / dump artifacts
+# ---------------------------------------------------------------------------
+# One-off data-fix script (lives in worker/, not a tracked migration).
+fix_formats.sql
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-journal
+
+# Local scratch scripts & logs at the repo root. Real .sql migrations under
+# worker/migrations/ stay tracked (we never ignore *.sql wholesale).
+/*.log
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+.cookies.txt
+cookies.txt
